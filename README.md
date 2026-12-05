@@ -43,7 +43,7 @@ To process the folder you are currently in, leave out the input folder:
 Put your light frames directly in a `lights/` or `light/` folder. Calibration folders are optional:
 
 ```text
-my-session/
+content/
 ├── lights/     # target exposures (required)
 ├── darks/      # dark frames (optional)
 ├── flats/      # flat frames (optional)
