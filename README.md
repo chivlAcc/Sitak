@@ -2,7 +2,7 @@
 
 **Astrophotography preprocessing from the command line.** Sitak organizes your light and calibration frames, then uses Siril's command-line engine to calibrate, align, and stack them. Export the final image as FITS, standard 32-bit TIFF, or a stretched 16-bit TIFF for convenient viewing and basic editing on phones.
 
-**Current version:** 2.0.1
+**Current version:** 2.0.2
 **Author:** chivl
 **Platform:** Linux x86_64 AppImage
 **Sitak license:** GNU GPL version 3 only (`GPL-3.0-only`). See [`LICENSE`](LICENSE).
@@ -137,6 +137,35 @@ Use `--batch` to search a parent folder for project folders and `.7z` archives. 
 
 For a project named `Orion`, the TIFF batch result is named `Orion_finalstacked.tif`. Use `--recursive` only with `--batch`.
 
+## Keep, reuse, or clean saved work
+
+By default, Sitak keeps its work files in `.sitak_work/`. It uses a fingerprint made from the full input path and the contents of supported image files (or the archive's checksum), not just a folder name. If the same input has not changed, Sitak can reuse the registered frames and final stack. This check reads the input files, so it can take a little time for a large session, but it avoids repeating Siril's conversion, calibration, and registration.
+
+If you change only `--sigma`, Sitak stacks the saved registered frames again instead of preprocessing the originals. If the stacked output file is missing, Sitak can copy it again from the saved stack or export a TIFF again. If an input frame changes, Sitak performs a fresh run.
+
+Automatic cleanup is **off by default**. Use `--smart-cleanup` when you want Sitak to remove disposable staged copies as soon as a processing stage has finished, while keeping the aligned frames and stack needed for reuse. If a later stage fails, Sitak keeps the remaining workspace and logs for troubleshooting; files already safely discarded are not restored, but the original frames and archive remain untouched. Sitak never removes your original image files, original `.7z` archive, or final output.
+
+Examples:
+
+```bash
+# Default: keep all work files for diagnosis and reuse
+./Sitak-x86_64.AppImage my-session
+
+# Save space after a successful run but keep files that enable reuse
+./Sitak-x86_64.AppImage my-session --smart-cleanup
+
+# Smart cleanup together with a phone-friendly TIFF output
+./Sitak-x86_64.AppImage my-session --smart-cleanup --mobile-tiff
+
+# Change only the stacking sigma; reuse the saved registered frames
+./Sitak-x86_64.AppImage my-session --sigma 7 -o finalstacked_sigma7.fit.fz
+
+# Remove Sitak's saved work for this input without processing it
+./Sitak-x86_64.AppImage --clear-cache my-session
+```
+
+`--clear-cache` is a separate, no-processing command. It removes only Sitak-managed saved work associated with that input. It does not remove the input frames, archive, or completed output. Use it before starting fresh from an archive or RAW files. By contrast, `--clean-temp` removes the whole run workspace after success, so there is no saved cache left to reuse; if both cleanup flags are present, `--clean-temp` performs the full cleanup.
+
 ## Common options
 
 ```text
@@ -149,12 +178,14 @@ For a project named `Orion`, the TIFF batch result is named `Orion_finalstacked.
 --recursive         Search nested folders in batch mode
 --sigma FLOAT       Set the stack's sigma threshold (default: 3.0)
 --clean-temp        Remove temporary files after a successful run
+--smart-cleanup     Remove disposable data as stages finish; keep reuse cache
+--clear-cache       Delete saved work for one input without processing it
 --json              Print machine-readable progress messages
 --version           Print the Sitak version
 -h, --help          Show help
 ```
 
-Sitak keeps Siril logs and intermediate files in `.sitak_work/` by default, which can help diagnose a failed run. `--clean-temp` removes a run's intermediate files only after success. The original images and archives are not renamed, edited, or deleted.
+Sitak keeps Siril logs and intermediate files in `.sitak_work/` by default, which can help diagnose a failed run and can enable later reuse. `--clean-temp` removes a run's intermediate files only after success. The original images and archives are not renamed, edited, or deleted.
 
 Exit codes: `0` means success; `1` means invalid or missing input; `2` means registration failed; and `3` means processing or disk I/O failed. On error, Sitak keeps its work folder and prints the log location.
 
@@ -178,13 +209,13 @@ sudo apt install build-essential meson ninja-build cmake git curl unzip pkg-conf
   libopencv-dev libtiff-dev libjpeg-dev libpng-dev libexiv2-dev python3
 ```
 
-From the project folder, run:
+From the project folder, run the test suite and build script:
 
 ```bash
-./packaging/build-appimage.sh
+bash scripts/build-and-test.sh
 ```
 
-The build can take several minutes. No graphical display is required. The AppImage includes a corresponding-source archive and dependency notes under `usr/share/sitak/source/`. To inspect its contents, run:
+The script first checks Bash syntax and runs regression tests using a small mock Siril engine. Add `--tests-only` to run just these tests. The full AppImage build can take several minutes and requires the dependencies listed above; no graphical display is required. A successful full build also writes `SHA256SUMS.txt`. The AppImage includes a corresponding-source archive and dependency notes under `usr/share/sitak/source/`. To inspect its contents, run:
 
 ```bash
 ./Sitak-x86_64.AppImage --appimage-extract
@@ -211,7 +242,7 @@ Bug reports and code contributions are welcome. Before a larger change, open an 
 At minimum, check shell syntax before submitting a launcher change:
 
 ```bash
-bash -n src/sitak.sh packaging/build-appimage.sh
+bash scripts/build-and-test.sh --tests-only
 ```
 
 For a packaging change, also run `./packaging/build-appimage.sh` and make sure the resulting AppImage starts with `--version` and `--help`.
