@@ -22,7 +22,7 @@
       <description><p>Adds mobile-ready 16-bit stretched TIFF export with lossless Deflate compression; preserves the existing linear TIFF and FITS export choices.</p></description>
     </release>
   </releases>
-  <developer>
+  <developer id="io.github.chivlacc">
     <name>chivl</name>
   </developer>
 </component>
