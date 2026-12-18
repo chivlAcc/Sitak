@@ -30,4 +30,5 @@ mkdir -p "$TMP/fail/lights"; echo source > "$TMP/fail/lights/light.fit"; set +e
 SITAK_TEST_FAIL=1 run "$TMP/fail" --smart-cleanup -o fail.fit.fz >"$TMP/failure" 2>&1; rc=$?; set -e
 ok test "$rc" -ne 0; failed="$(find "$TMP/.sitak_work" -mindepth 1 -maxdepth 1 -type d -name 'run-*' | head -n1)"; ok test -n "$failed"; ok test -d "$failed/input_lights"; ok test -f "$failed/siril.log"
 run --clear-cache "$TMP/fail" >/dev/null; ok test ! -e "$failed"; ok test -f "$TMP/fail/lights/light.fit"
-echo 'PASS: cache reuse, sigma restack, invalidation, recovery, cleanup, clear-cache, JSON and failure handling.'
+if command -v 7za >/dev/null; then mkdir -p "$TMP/archive/lights"; echo data > "$TMP/archive/lights/light.fit"; (cd "$TMP/archive" && 7za a -t7z "$TMP/input.7z" ./lights >/dev/null); run "$TMP/input.7z" --smart-cleanup -o archive.fit.fz >/dev/null; before="$(count)"; rm "$TMP/archive.fit.fz"; run "$TMP/input.7z" -o archive.fit.fz >/dev/null; ok test -s "$TMP/archive.fit.fz"; ok test "$(count)" -eq "$before"; ok test -s "$TMP/input.7z"; fi
+echo 'PASS: Sitak regression tests.'
