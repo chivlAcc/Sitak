@@ -8,10 +8,13 @@
   <developer_name>chivl</developer_name>
   <description>
     <p>Sitak prepares and stacks astrophotography frames using the Siril 1.4.5 processing engine. It accepts session folders and 7z archives, and can export FITS, standard 32-bit TIFF, or a mobile-ready stretched 16-bit TIFF.</p>
-    <p>Mobile TIFF uses a linked SDR auto-stretch and lossless Adobe Deflate compression for viewing, sharing, and basic phone editing. Sitak is a command-line application for Linux.</p>
+    <p>Mobile TIFF uses a linked SDR auto-stretch and lossless Adobe Deflate compression for viewing, sharing, and basic phone editing. Sitak can reuse matching saved work, with optional smart cleanup; cleanup is off by default. Sitak is a command-line application for Linux.</p>
   </description>
   <launchable type="desktop-id">sitak.desktop</launchable>
   <releases>
+    <release version="2.0.2" date="2026-12-17">
+      <description><p>Adds opt-in smart cleanup, safe reuse of matching registered frames, restacking after sigma changes, regeneration of missing outputs, and a no-processing command to clear saved work.</p></description>
+    </release>
     <release version="2.0.1" date="2026-11-25">
       <description><p>Adds mobile-ready 16-bit stretched TIFF export with lossless Deflate compression; preserves the existing linear TIFF and FITS export choices.</p></description>
     </release>
